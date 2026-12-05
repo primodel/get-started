@@ -29,6 +29,11 @@
 # DB migrations and admin seeding run on startup; multiple replicas share the same DB.
 replicaCount: 1
 
+# How long a stopping pod may take before it is killed. On SIGTERM Primodel stops taking new work, drains for
+# Shutdown:DrainDelaySeconds (default 10) and finishes within Shutdown:ShutdownTimeoutSeconds (default 30). A pod
+# killed before then leaves its routing lanes and leases to be taken over as if it had crashed.
+terminationGracePeriodSeconds: 45
+
 image:
   # -- Container image repository.
   repository: ghcr.io/primodel/primodel

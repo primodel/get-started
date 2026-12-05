@@ -100,6 +100,9 @@ services:
   primodel:
     image: ${PRIMODEL_IMAGE:-ghcr.io/primodel/primodel:latest}
     pull_policy: always   # always fetch the referenced tag so a stale local cache can't serve an old build
+    # On stop, Primodel drains (10 s) and then finishes its work (up to 30 s). Docker's default of 10 s would kill it
+    # mid-drain, so an upgrade would look like a crash and its routing lanes would be taken over as from a crashed node.
+    stop_grace_period: 45s
     depends_on:
       postgres:
         condition: service_healthy
