@@ -44,18 +44,28 @@ spec:
                 name: {{ include "primodel.fullname" . }}
             - secretRef:
                 name: {{ .Values.secrets.existingSecret | default (include "primodel.fullname" .) }}
+          # Startup may be slow (migrations, first boot); liveness only begins once this passes.
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
           readinessProbe:
             httpGet:
-              path: /api/app-info
+              path: /health/ready
               port: http
-            initialDelaySeconds: 10
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           livenessProbe:
             httpGet:
-              path: /api/app-info
+              path: /health/live
               port: http
-            initialDelaySeconds: 30
             periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 4
           {{- with .Values.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
